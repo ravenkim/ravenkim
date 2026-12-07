@@ -17,6 +17,9 @@ This is a GitHub profile repository (`ravenkim/ravenkim`). The `README.md` at th
 | `프로젝트/` | 개인 및 팀 프로젝트 |
 | `기술스택/` | 보유 기술 분야별 정리 |
 | `자기소개서/` | 지원처별 자기소개서 |
+| `차별점/` | 수치로 정리한 강점 요약 |
+
+제출용 이력서·포트폴리오·전체 이력(인적사항·번호 포함)은 공개하지 않고 별도 private 레포(`/home/ravenkim97/job/career`)에서 관리한다. 이 레포에는 생년월일·전화번호·자격번호·시험번호·내부 IP를 넣지 않는다.
 
 ## Conventions
 
