@@ -1,7 +1,7 @@
 # 포트폴리오
 
 - **PDF로 보기:** [김해준_포트폴리오.pdf](김해준_포트폴리오.pdf) (A4 가로 54쪽)
-- **웹 페이지:** [index.html](index.html). GitHub에서는 코드로만 보이니, 레포를 받아 브라우저로 여세요.
+- **웹 페이지:** <https://ravenkim.github.io/ravenkim/> (`main`에 push하면 `.github/workflows/pages.yml`이 자동으로 다시 배포합니다)
 
 ## 폴더 구성
 

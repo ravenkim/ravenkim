@@ -1,0 +1,46 @@
+# 포트폴리오/ 폴더를 GitHub Pages(https://ravenkim.github.io/ravenkim/)로 배포한다.
+name: Deploy portfolio to Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '포트폴리오/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # 화면에 필요한 파일만 올린다(스크립트·패키지 설정·README 제외).
+      - name: Prepare site
+        run: |
+          rsync -a \
+            --exclude 'scripts/' --exclude 'node_modules/' --exclude '.print-images/' \
+            --exclude 'package.json' --exclude 'package-lock.json' \
+            --exclude 'README.md' --exclude '.gitignore' \
+            포트폴리오/ _site/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

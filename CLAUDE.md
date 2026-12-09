@@ -12,7 +12,7 @@ This is a GitHub profile repository (`ravenkim/ravenkim`). The `README.md` at th
 
 | 폴더 | 용도 |
 |------|------|
-| `포트폴리오/` | 웹 포트폴리오(`index.html` + `data.js`), 캡처, PDF. 수정 방법은 `포트폴리오/README.md` |
+| `포트폴리오/` | 웹 포트폴리오(`index.html` + `data.js`), 캡처, PDF. 수정 방법은 `포트폴리오/README.md`. `main` push 시 `.github/workflows/pages.yml`이 https://ravenkim.github.io/ravenkim/ 로 배포 |
 | `이력서/` | 제출용 이력서 PDF. 원본은 career 레포 `이력서/제출용/resume.html`, `bash scripts/export-pdf.sh`(career)가 여기로 복사한다 |
 
 ## Conventions
