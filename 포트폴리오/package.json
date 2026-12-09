@@ -1,0 +1,12 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "description": "포트폴리오 캡처 변환·PDF 출력용 도구",
+  "scripts": {
+    "images": "node scripts/images.mjs",
+    "pdf": "bash scripts/export-pdf.sh"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
+  }
+}

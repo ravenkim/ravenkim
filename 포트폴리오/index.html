@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>김해준 포트폴리오</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Pretendard (SIL OFL 1.1) — 페이지와 함께 배포 */
+@font-face{font-family:"Pretendard";src:url("fonts/pretendard-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("fonts/pretendard-semibold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("fonts/pretendard-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+/* 구조  A4 가로(297:210) 슬라이드를 화면 크기에 맞춰 키우거나 줄여 한 번에 한 장만 보여 준다. 세로 스크롤 없음.
+         끌기·휠·← →로 한 장씩 왼쪽으로 넘기고, 프로젝트를 누르면 상세 슬라이드가 아래에서 올라온다.
+         목록과 긴 글은 슬라이드 한 장에 들어가는 만큼만 넣고 나머지는 다음 장으로 넘긴다(글꼴을 불러온 뒤 실제 크기를 재서 나눔).
+         PDF는 같은 슬라이드를 A4 가로 한 장씩 그대로 찍는다. 폰에서는 화면 한 장을 슬라이드 한 장으로 쓴다.
+   색    잠만보 다크 팔레트 토큰을 그대로 쓴다. 메뉴마다 차트 색 하나를 포인트(--hue)로 쓴다. */
+:root{
+  color-scheme:dark;
+  --radius:.75rem;
+  --background:#080808;--foreground:#F5F5F5;
+  --card:#141A1E;--card-foreground:#F5F5F5;
+  --popover:#1D252B;--popover-foreground:#F5F5F5;
+  --primary:#19546C;--primary-foreground:#FFFFFF;--primary-hover:#286C86;
+  --secondary:#203540;--secondary-foreground:#E0EDF2;
+  --muted:#1D252B;--muted-foreground:#B5BFC6;
+  --accent:#F5EDDB;--accent-foreground:#141A1E;
+  --border:#35454F;--input:#637580;--ring:#80B8CC;
+  --chart-1:#80B8CC;--chart-2:#F5EDDB;--chart-3:#6495ED;--chart-4:#86C5A0;--chart-5:#D6A477;
+  --sidebar:#101518;--link:#80B8CC;--success:#86C5A0;--warning:#E8C47A;--info:#80B8CC;
+  --dim:#8D9BA5;
+  --hue:var(--ring);
+  --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --ease:cubic-bezier(.7,0,.2,1);
+  --s:1;--cy:50%;--ds:1;--dcy:50%;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--background);color:var(--foreground);font:400 15px/1.65 var(--font);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+ul,ol,li{list-style:none}
+a{color:inherit;text-decoration:none;-webkit-user-drag:none}
+img{display:block;max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
+button{font:inherit;color:inherit}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;background:var(--popover);padding:.1em .35em;border-radius:4px}
+strong{font-weight:600;color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:6px}
+[tabindex="-1"]:focus{outline:none}
+
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.light{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 55% at 78% 40%,rgba(25,84,108,.32),transparent 70%),radial-gradient(45% 40% at 10% 100%,rgba(245,237,219,.04),transparent 70%)}
+
+/* 위·아래 틀 (슬라이드 바깥) */
+.top{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:24px;transition:transform .9s var(--ease),opacity .6s}
+.top{top:0;height:64px}
+.name{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
+.name small{font-size:13px;font-weight:400;color:var(--dim)}
+.menu{display:flex;gap:2px}
+.menu a{font-size:14.5px;color:var(--muted-foreground);padding:6px 13px;border-radius:999px;transition:color .2s,background-color .2s;white-space:nowrap}
+.menu a:hover{color:var(--foreground);background:var(--secondary)}
+.menu a[aria-current=true]{color:var(--accent-foreground);background:var(--accent);font-weight:600;box-shadow:0 6px 20px rgba(245,237,219,.16)}
+.menu a span{font-size:11px;opacity:.6;margin-right:6px}
+
+/* 넘기는 판 */
+.stage{position:fixed;inset:0;z-index:5;overflow:clip;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .9s var(--ease)}
+.stage.dragging,.dstage.dragging{cursor:grabbing}
+.track{position:relative;display:flex;height:100%;width:max-content;will-change:transform}
+.page{flex:none;position:relative;width:100vw;height:100%}
+
+/* 슬라이드 한 장 = A4 가로 1122×793 (96dpi) */
+.slide{position:absolute;left:50%;top:var(--cy);width:1122px;height:793px;transform:translate(-50%,-50%) scale(var(--s));display:flex;flex-direction:column;padding:46px 56px 30px;overflow:hidden}
+.detail .slide{top:var(--dcy);transform:translate(-50%,-50%) scale(var(--ds))}
+#measure{position:fixed;left:-400vw;top:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none;contain:strict}
+#measure .slide{transform:none;top:0;left:0}
+#measure .fill{align-content:start!important}
+html:not(.m) #measure .sf{display:flex}
+[data-sec=intro]{--hue:var(--chart-1)}
+[data-sec=work]{--hue:var(--chart-3)}
+[data-sec=side]{--hue:var(--chart-4)}
+[data-sec=pubs]{--hue:var(--chart-5)}
+[data-sec=contact]{--hue:var(--chart-2)}
+[data-sec=case]{--hue:var(--ring)}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.kicker{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--hue)}
+.kicker::before{content:"";width:24px;height:2px;background:var(--hue)}
+.h2{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin-top:10px}
+.h2 .n{font-size:.5em;font-weight:600;color:var(--hue);margin-left:10px;vertical-align:.35em}
+.pg{font-size:13px;font-weight:600;color:var(--hue);padding:4px 10px;border-radius:999px;background:var(--secondary)}
+.desc{color:var(--muted-foreground);font-size:14.5px;margin-top:6px}
+.fill{flex:1;min-height:0;position:relative;margin-top:20px}
+.sf{display:none;justify-content:space-between;gap:16px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(53,69,79,.55);font-size:11px;color:var(--dim)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:1.12fr 1fr;gap:40px;align-items:center}
+.col{min-width:0}
+.col.c{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--radius);font-weight:600;font-size:15px;border:1px solid transparent;cursor:pointer;transition:background-color .2s,border-color .2s,transform .2s}
+.btn.primary{background:var(--primary);color:var(--primary-foreground);box-shadow:0 10px 30px rgba(25,84,108,.4),0 1px 0 rgba(255,255,255,.12) inset}
+.btn.primary:hover{background:var(--primary-hover);transform:translateY(-2px)}
+.btn.line{border-color:var(--border);background:var(--card);color:var(--foreground)}
+.btn.line:hover{border-color:var(--ring);transform:translateY(-2px)}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--muted);border:1px solid var(--border);color:var(--muted-foreground);font-size:12px;line-height:21px;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.badge{display:inline-block;padding:2px 9px;border-radius:6px;background:var(--secondary);color:var(--secondary-foreground);font-size:12.5px;line-height:20px;font-weight:600;white-space:nowrap}
+.cap3d{font-size:12px;color:var(--dim);margin-top:6px;text-align:center}
+.viz canvas{width:100%;height:100%;display:block}
+
+/* 인트로 */
+.hh{font-size:44px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin-top:16px}
+.hh span{display:block}
+.hh .hl{color:var(--accent)}
+.lede{color:var(--muted-foreground);font-size:15.5px;margin-top:18px;max-width:31em}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+/* 개발자로서의 특징 4가지 */
+.traits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;perspective:800px;margin-top:6px}
+.traits li{display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-top:2px solid var(--c);border-radius:var(--radius);padding:14px 16px 15px;transform-origin:50% 0;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px rgba(0,0,0,.45)}
+.traits li:nth-child(1){--c:var(--chart-1)}.traits li:nth-child(2){--c:var(--chart-3)}.traits li:nth-child(3){--c:var(--chart-4)}.traits li:nth-child(4){--c:var(--chart-5)}
+.traits i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--c)}
+.traits b{font-size:17px;line-height:1.35;font-weight:700;color:var(--foreground)}
+.traits p{font-size:13px;line-height:1.6;color:var(--muted-foreground)}
+.traits small{margin-top:auto;padding-top:8px;border-top:1px solid rgba(53,69,79,.6);font-size:11.5px;line-height:1.5;color:var(--c)}
+/* 프로필 카드: 마우스를 따라 기울어지는 명함 */
+.idw{width:100%;height:330px;display:grid;place-items:center;perspective:1100px}
+.idc{position:relative;width:330px;padding:24px 26px 20px;border-radius:20px;transform-style:preserve-3d;transform:rotateX(6deg) rotateY(-12deg);
+  background:linear-gradient(150deg,var(--primary) 0%,var(--secondary) 55%,var(--card) 100%);border:1px solid rgba(128,184,204,.35);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 40px 80px rgba(0,0,0,.6)}
+.idc>:not(.glare){transform:translateZ(28px)}
+.idc .glare{border-radius:20px}
+.idw:hover .glare{opacity:1}
+.idc-top{display:flex;align-items:center;justify-content:space-between}
+.idc-chip{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--chart-5))}
+.idc-k{font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--secondary-foreground)}
+.idc-n{font-size:34px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--accent);margin-top:22px}
+.idc-r{font-size:14px;color:var(--secondary-foreground);margin-top:4px}
+.idc-t{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.idc-t span{font-size:12px;line-height:20px;padding:1px 9px;border-radius:999px;background:rgba(8,8,8,.35);border:1px solid rgba(128,184,204,.25);color:var(--secondary-foreground)}
+.idc-f{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:12px;border-top:1px solid rgba(128,184,204,.25);font-size:12px;color:var(--secondary-foreground)}
+
+/* 프로젝트 카드: 한 장에 들어가는 만큼 */
+.gpj{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-content:start}
+.pj{display:block;perspective:1200px}
+.face{position:relative;height:100%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;
+  transform:rotateY(calc(var(--ry,0deg) + var(--v,0) * 1.4deg)) rotateX(var(--rx,0deg));transition:transform .3s ease-out,border-color .25s;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 24px 50px rgba(0,0,0,.55)}
+.pj:hover .face{border-color:var(--hue)}
+.glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(360px circle at var(--gx,50%) var(--gy,30%),rgba(245,237,219,.1),transparent 55%);opacity:0;transition:opacity .25s}
+.pj:hover .glare{opacity:1}
+.thumb{flex:none;position:relative;aspect-ratio:16/10;background:var(--sidebar);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top left}
+.thumb.phones{display:flex;justify-content:center;align-items:flex-end;gap:6%;padding:8% 10% 0;background:linear-gradient(160deg,var(--primary),var(--secondary))}
+.thumb.phones img{width:27%;height:auto;object-fit:contain;border-radius:6px 6px 0 0}
+.thumb.num{display:flex;flex-direction:column;justify-content:flex-end;padding:16px 16px 18px;background:linear-gradient(150deg,var(--primary),var(--secondary) 75%)}
+.thumb.num b{font-size:26px;line-height:1.2;font-weight:700;color:var(--accent)}
+.thumb.num span{color:var(--secondary-foreground);font-size:12.5px;margin-top:6px;line-height:1.45}
+.no{position:absolute;top:10px;left:10px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(8,8,8,.72);color:var(--foreground);border:1px solid var(--border)}
+.pj .body{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.pj .meta{font-size:11.5px;color:var(--dim);line-height:1.5}
+.pj h3{font-size:16px;font-weight:700;line-height:1.4}
+.pj .one{font-size:13px;color:var(--muted-foreground);line-height:1.6}
+.pj .role{font-size:12px;line-height:1.5;color:var(--secondary-foreground);padding-left:9px;border-left:2px solid var(--hue)}
+.pj .foot{margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pj .go{font-size:12.5px;font-weight:600;color:var(--hue);white-space:nowrap}
+
+/* 그 밖의 작업 */
+.git{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start}
+/* 회사 요약 */
+.cos{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:start}
+.coab{display:inline-block;font-size:14px;font-weight:600;color:var(--secondary-foreground);background:var(--secondary);padding:7px 14px;border-radius:999px}
+.cd{display:grid;gap:12px;margin-top:20px}
+.cd li{position:relative;padding-left:18px;font-size:15px;line-height:1.7;color:var(--muted-foreground)}
+.cd li::before{content:"";position:absolute;left:2px;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--hue)}
+.conums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conums li{background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.conums li:nth-child(1){--c:var(--chart-1)}.conums li:nth-child(2){--c:var(--chart-3)}.conums li:nth-child(3){--c:var(--chart-4)}.conums li:nth-child(4){--c:var(--chart-5)}
+.conums b{display:block;font-size:22px;line-height:1.3;font-weight:700;color:var(--c)}
+.conums p{font-size:12.5px;color:var(--muted-foreground);margin-top:2px}
+.colist{margin-top:16px;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;background:rgba(20,26,30,.6)}
+.colist .lb{font-size:12px;font-weight:700;color:var(--hue);margin-bottom:6px}
+.colist li a{display:flex;gap:10px;font-size:14px;line-height:1.5;padding:5px 0;color:var(--foreground)}
+.colist li+li a{border-top:1px solid rgba(53,69,79,.5)}
+.colist li a b{color:var(--hue);font-size:12.5px;padding-top:1px}
+.colist li a:hover{color:var(--hue)}
+/* 회사별 장: 가로형 카드 2열 */
+.gco{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gco .pj .face{flex-direction:row}
+.gco .thumb{width:236px;aspect-ratio:auto}
+.gco .thumb.num b{font-size:22px}
+.gco .pj .body{padding:12px 16px;gap:5px}
+.gco .pj .role{display:none}
+.gco .pj .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gco .pj .one{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gmine .cardli{grid-row:span 2;display:block}
+.gmine .cardli>.pj{height:100%}
+/* 논문 · 특허 */
+.gpub{display:grid;gap:14px;align-content:start}
+.pub{display:grid;grid-template-columns:150px 1fr;gap:24px;background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-left:3px solid var(--hue);border-radius:var(--radius);padding:22px 26px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.pub .kd{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pub .kd .badge{background:var(--hue);color:var(--accent-foreground)}
+.pub .kd span{font-size:13px;color:var(--dim)}
+.pub h3{font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-.01em}
+.pub .vn{font-size:13px;color:var(--ring);margin-top:6px}
+.pub .x{font-size:14px;color:var(--muted-foreground);margin-top:10px;line-height:1.7}
+.pub .ln{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pub .ln a{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+.pub .ln a:hover{border-color:var(--hue);color:var(--hue)}
+.it{background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:4px;transform:rotateY(calc(var(--v,0) * 1deg));transition:transform .3s ease-out,border-color .25s}
+.it:hover{border-color:var(--hue)}
+.it .w{font-size:11.5px;font-weight:600;color:var(--hue)}
+.it .t{font-weight:700;font-size:15px;line-height:1.45}
+.it a.t{text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:4px}
+.it a.t:hover{color:var(--hue);text-decoration-color:var(--hue)}
+.it .x{font-size:13px;color:var(--muted-foreground);line-height:1.6}
+.it .k{margin-top:auto;padding-top:4px;font-size:11.5px;color:var(--dim)}
+
+/* 소개 */
+.ab{grid-template-columns:1.4fr 1fr}
+.abp p{color:var(--muted-foreground);margin-top:12px;font-size:15px}
+.skills{margin-top:22px;display:grid;gap:8px}
+.skills div{display:grid;grid-template-columns:7em 1fr;gap:10px;align-items:start}
+.skills dt{font-size:12.5px;font-weight:600;color:var(--hue);padding-top:2px}
+.skills dd{display:flex;flex-wrap:wrap;gap:5px}
+.cube-wrap{width:100%;height:380px;display:grid;place-items:center;perspective:1000px}
+.cube{--z:170px;width:var(--z);height:var(--z);position:relative;transform-style:preserve-3d}
+.cube span{position:absolute;inset:0;backface-visibility:hidden;display:grid;place-items:center;font-size:18px;font-weight:700;color:var(--accent);background:linear-gradient(145deg,var(--popover),var(--sidebar));border:1px solid var(--border);box-shadow:inset 0 0 40px rgba(25,84,108,.45)}
+.cube span:nth-child(1){transform:translateZ(calc(var(--z)/2))}
+.cube span:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--z)/2));color:var(--chart-1)}
+.cube span:nth-child(3){transform:rotateY(180deg) translateZ(calc(var(--z)/2));color:var(--chart-3)}
+.cube span:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--z)/2));color:var(--chart-4)}
+.cube span:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--z)/2));color:var(--chart-5)}
+.cube span:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--z)/2));color:var(--chart-5)}
+
+/* 연락 */
+.ct .say{color:var(--muted-foreground);margin-top:10px}
+.mail{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.mail a{font-size:32px;line-height:1.4;font-weight:700;color:var(--accent);border-bottom:2px solid var(--ring)}
+.mail a:hover{color:var(--ring)}
+.copy{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:600;cursor:pointer}
+.copy:hover{border-color:var(--ring)}
+.links{margin-top:28px;max-width:480px}
+.links div{display:grid;grid-template-columns:7em 1fr;padding-block:11px;border-top:1px solid var(--border)}
+.links dt{font-size:12.5px;color:var(--dim);padding-top:2px}
+.links a:hover{color:var(--ring)}
+.globe{width:100%;height:430px}
+
+/* ── 상세 ───────── */
+.down .stage{transform:translateY(-100%)}
+.down .top{transform:translateY(-140%);opacity:0}
+.detail{position:fixed;inset:0;z-index:30;overflow:clip;background:radial-gradient(70% 70% at 0% 0%,rgba(25,84,108,.38),transparent 62%),var(--background);
+  transform:translateY(100%);visibility:hidden;transition:transform .9s var(--ease),visibility 0s linear .9s}
+.down .detail{transform:none;visibility:visible;transition:transform .9s var(--ease),visibility 0s}
+.dbar{position:absolute;top:0;left:0;right:0;z-index:2;height:64px;display:flex;align-items:center;gap:16px;padding-inline:24px;background:rgba(16,21,24,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--secondary)}
+.back{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--accent-foreground);font-weight:600;font-size:15px;white-space:nowrap;transition:background-color .2s}
+.back:hover{background:var(--secondary-foreground)}
+.dbar .ttl{flex:1;font-size:14px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dstage{position:absolute;inset:0;overflow:clip;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+/* 상세: 모든 프로젝트가 같은 4단 구성 — 01 Overview · 02 UI Gallery · 03 Tech Stack · 04 My Role */
+.dsh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:14px;border-bottom:1px solid rgba(53,69,79,.6)}
+.dsh .kicker{color:var(--muted-foreground)}
+.dsh .kicker::before{background:var(--ring)}
+.dsh h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.3;margin-top:8px}
+.dsh h2 .sn{font-size:15px;color:var(--ring);font-weight:700}
+.dsh h2 small{font-size:15px;font-weight:600;color:var(--muted-foreground)}
+.dsh h2 .pg{align-self:center}
+.secs{display:flex;gap:4px;flex:none}
+.secs a{font-size:12px;font-weight:600;line-height:20px;padding:4px 11px;border-radius:999px;color:var(--dim);border:1px solid var(--border);background:rgba(20,26,30,.7);white-space:nowrap;transition:color .2s,border-color .2s}
+.secs a:hover{color:var(--foreground);border-color:var(--ring)}
+.secs a[aria-current=true]{background:var(--accent);color:var(--accent-foreground);border-color:var(--accent)}
+.dh{font-size:31px;font-weight:700;letter-spacing:-.025em;line-height:1.28;margin-top:6px}
+.cov .meta{font-size:13px;color:var(--ring);font-weight:600}
+.cov .one{font-size:15px;color:var(--muted-foreground);margin-top:12px}
+.ov{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.02fr;gap:36px;align-items:center;margin-top:8px}
+.ovl{display:grid;gap:9px;margin-top:20px}
+.ovl div{display:grid;grid-template-columns:4.6em 1fr;gap:10px;font-size:13.5px;line-height:1.6;padding-top:9px;border-top:1px solid rgba(53,69,79,.6)}
+.ovl dt{font-weight:700;color:var(--ring)}
+.ovl dd{color:var(--muted-foreground)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.facts div{background:var(--card);padding:9px 14px}
+.facts div:last-child:nth-child(odd){grid-column:1/-1}
+.facts.row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.facts.row div:last-child:nth-child(odd){grid-column:auto}
+.facts dt{font-size:11.5px;color:var(--dim)}
+.facts dd{font-size:13px;font-weight:600;line-height:1.5}
+.cimg{width:100%}
+.cimg img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-radius:12px;border:1px solid var(--border);background:var(--sidebar);box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.cimg figcaption,.gg figcaption{font-size:12px;color:var(--muted-foreground);margin-top:8px}
+.cimg figcaption b,.gg figcaption b{color:var(--ring);margin-right:6px}
+.cphones{display:flex;gap:14px;justify-content:center;align-items:flex-end;padding:22px 24px 0;border-radius:14px;background:linear-gradient(160deg,var(--primary),var(--secondary));width:100%}
+.cphones img{width:30%;border-radius:12px 12px 0 0}
+.bignum{width:100%;aspect-ratio:16/10;border-radius:14px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;background:linear-gradient(150deg,var(--primary),var(--secondary) 80%);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.bignum b{font-size:38px;line-height:1.2;color:var(--accent);text-wrap:balance}
+.bignum span{font-size:14px;color:var(--secondary-foreground);margin-top:8px}
+.bignum small{font-size:12px;color:var(--secondary-foreground);opacity:.75;margin-top:14px}
+/* 02 UI Gallery */
+.gg{display:grid;grid-template-columns:repeat(2,minmax(0,440px));gap:14px 22px;align-content:center;justify-content:center}
+.gg.n1{grid-template-columns:minmax(0,760px)}
+.gg.n3 figure:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 10px)}
+.gg img,.ph{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:10px;border:1px solid var(--border);background:var(--sidebar);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.ph{display:grid;place-items:center;border-style:dashed;border-color:var(--input);background:repeating-linear-gradient(135deg,rgba(53,69,79,.2) 0 10px,transparent 10px 20px),var(--sidebar);box-shadow:none}
+.ph span{font-size:12.5px;font-weight:600;color:var(--dim);padding:3px 10px;border-radius:999px;background:var(--background);border:1px solid var(--border)}
+/* 한 장 갤러리: 대표 화면은 2×2칸, 나머지는 1칸씩. 빈 칸은 화면 구성 목록으로 채운다 */
+.bento{display:grid;gap:14px;justify-content:center;align-content:center}
+.bento figure{display:flex;flex-direction:column;min-height:0;min-width:0}
+.bento figure.big{grid-column:span 2;grid-row:span 2}
+.bento img,.bento .ph{flex:1 1 0;min-height:0;height:0;aspect-ratio:auto;object-fit:cover;object-position:top left}
+.bento figure.big img{object-position:top center}
+.bento figcaption{margin-top:6px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bento figure.big figcaption{font-size:13px}
+.ginfo{border-radius:10px;border:1px solid var(--border);background:linear-gradient(180deg,var(--popover),var(--card));padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.ginfo .lb{font-size:12px;font-weight:700;color:var(--ring)}
+.ginfo li{font-size:12.5px;line-height:1.5;color:var(--muted-foreground)}
+.ginfo li b{color:var(--ring);margin-right:6px}
+.ginfo li.no-src{color:var(--dim)}
+.gg.phones{grid-template-columns:1.45fr repeat(4,minmax(0,1fr));align-items:end;gap:14px;padding:24px;border-radius:16px;background:radial-gradient(80% 90% at 50% 0%,rgba(25,84,108,.5),var(--sidebar) 75%);border:1px solid var(--border);align-self:center}
+.gg.phones img{aspect-ratio:636/1048;object-fit:cover;border-radius:12px;border:0;background:none}
+.tlg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:center;counter-reset:st}
+.tlg li{counter-increment:st;background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.tlg li.hit{border-color:rgba(232,196,122,.55)}
+.tlg li::before{content:"STEP " counter(st,decimal-leading-zero);display:block;font-size:11.5px;font-weight:700;color:var(--ring);margin-bottom:6px}
+.tlg li.hit::before{color:var(--warning)}
+.tlg strong{display:block;font-size:15px;color:var(--foreground);margin-bottom:4px}
+.tlg span{font-size:13px;color:var(--muted-foreground);line-height:1.6}
+/* 03 Tech Stack */
+.th3,.tech li{display:grid;grid-template-columns:170px minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
+.th3{margin-top:18px;padding:0 19px;font-size:11.5px;font-weight:600;color:var(--dim)}
+.fill.tech{margin-top:8px;display:grid;gap:10px;align-content:start}
+.tech li{background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:15px 18px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.tech li:nth-child(5n+1){--c:var(--chart-1)}.tech li:nth-child(5n+2){--c:var(--chart-3)}.tech li:nth-child(5n+3){--c:var(--chart-4)}.tech li:nth-child(5n+4){--c:var(--chart-5)}.tech li:nth-child(5n+5){--c:var(--chart-2)}
+.tech .g{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14.5px;color:var(--c)}
+.tech .g::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c);flex:none}
+.tech .tag{font-size:13px;line-height:24px;color:var(--secondary-foreground);background:var(--secondary);border-color:transparent}
+.tech .u{font-size:13px;color:var(--muted-foreground);line-height:1.6}
+/* 04 My Role */
+.rstrip{margin-top:18px}
+.rstrip div{background:linear-gradient(180deg,var(--popover),var(--card))}
+.rstrip dd{color:var(--accent)}
+.fill.dids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.dids li{display:grid;grid-template-columns:auto 1fr;gap:12px;background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:15px 18px;font-size:14px;line-height:1.65;color:var(--muted-foreground)}
+.dids li i{font-style:normal;font-weight:700;font-size:13px;color:var(--ring);line-height:1.75}
+.wins{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:18px}
+.wins li{background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px}
+.wins li:nth-child(4n+1){--c:var(--chart-1)}.wins li:nth-child(4n+2){--c:var(--chart-3)}.wins li:nth-child(4n+3){--c:var(--chart-4)}.wins li:nth-child(4n+4){--c:var(--chart-5)}
+.wins b{display:block;font-size:19px;line-height:1.3;font-weight:700;color:var(--c)}
+.wins p{font-size:12px;color:var(--muted-foreground);margin-top:3px;line-height:1.5}
+.cols{column-count:2;column-gap:20px;column-fill:auto;height:100%}
+.blk{break-inside:avoid;background:linear-gradient(180deg,var(--popover),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:12px}
+.blk .lb{font-size:12px;font-weight:700;color:var(--hue);margin-bottom:6px}
+.blk.plain{background:none;border:0;padding:0}
+.prob h3{font-size:15px;font-weight:700;line-height:1.45}
+.prob dl{display:grid;gap:6px;margin-top:9px}
+.prob dl>div{display:grid;grid-template-columns:2.6em 1fr;gap:8px;font-size:13px;line-height:1.6}
+.prob dt{font-weight:600;color:var(--dim)}
+.prob dd{color:var(--muted-foreground)}
+.prob .res{background:rgba(134,197,160,.08);border:1px solid rgba(134,197,160,.28);border-radius:8px;padding:8px 10px;margin-top:2px}
+.prob .res dt{color:var(--success)}
+.prob .res dd{color:var(--foreground)}
+.prob .res b{color:var(--success);margin-right:6px}
+.retro p{font-size:14.5px;line-height:1.7;color:var(--foreground);border-left:3px solid var(--accent);padding-left:14px}
+.golink{display:inline-flex;gap:6px;margin-top:10px;color:var(--ring);font-weight:600;font-size:13.5px}
+.nextp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.fill.mcol{display:flex;flex-direction:column;gap:16px}
+#print{display:none}
+
+@media (prefers-reduced-motion:no-preference){
+  .page.on .traits li{animation:flipin .9s var(--ease) both}
+  .page.on .traits li:nth-child(2){animation-delay:.08s}
+  .page.on .traits li:nth-child(3){animation-delay:.16s}
+  .page.on .traits li:nth-child(4){animation-delay:.24s}
+  .page.on .pj,.page.on .it,.page.on .blk,.page.on .gg figure,.page.on .tech li,.page.on .dids li,.page.on .tlg li{animation:rise .6s var(--ease) both;animation-delay:calc(var(--k,0) * 50ms + .1s)}
+}
+@keyframes flipin{from{opacity:0;transform:rotateX(-75deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){
+  .stage,.detail,.down .detail,.top{transition-duration:.01s!important}
+}
+
+/* 폰: 화면 한 장이 슬라이드 한 장 (크기 고정 대신 화면에 맞춤) */
+.m body{font-size:15px}
+.m .top{height:56px;padding-inline:14px;background:linear-gradient(var(--background) 60%,rgba(8,8,8,0))}
+.m .name small,.m .menu a span{display:none}
+.m .name{font-size:15px}
+.m .menu a{font-size:12.5px;padding:5px 8px}
+.m .dbar{padding-inline:14px;gap:10px}
+.m .slide{left:0;top:0;width:100%;height:100%;transform:none;padding:66px 20px 24px}
+.m .detail .slide,.m #measure.det .slide{padding:76px 20px 22px}
+.m .split{grid-template-columns:1fr;gap:20px}
+.m .hh{font-size:31px}
+.m .lede{font-size:15px}
+.m .traits{grid-template-columns:1fr;gap:10px}
+.m .traits li{padding:12px 14px}
+.m .idw{height:60vh}
+.m .gpj,.m .git,.m .gg{grid-template-columns:1fr}
+.m .gpj{gap:10px}
+.m .gco{grid-template-columns:1fr}
+.m .gco .thumb{width:104px}
+.m .gco .thumb.num b{font-size:14px}
+.m .pj .face{flex-direction:row;border-radius:12px}
+.m .pj .thumb{width:104px;aspect-ratio:auto}
+.m .thumb.num{padding:10px}
+.m .thumb.num b{font-size:14px}
+.m .thumb.num span{display:none}
+.m .thumb.phones{padding:10px 0 0}
+.m .thumb.phones img{width:58%}
+.m .thumb.phones img+img{display:none}
+.m .pj .body{padding:10px 12px;gap:3px}
+.m .pj .one,.m .pj .role,.m .pj .go{display:none}
+.m .pj h3{font-size:14.5px}
+.m .pj .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .no{top:6px;left:6px;font-size:10.5px;padding:0 6px}
+.m .pj .foot{padding-top:4px}
+.m .gmine .cardli{grid-row:auto}
+.m .pub{grid-template-columns:1fr;gap:10px;padding:16px 18px}
+.m .pub h3{font-size:17px}
+@media (min-width:540px){.m .gpj{grid-template-columns:1fr 1fr}}
+.m .gg.phones{grid-template-columns:repeat(3,1fr)}
+.m .gg:not(.phones){grid-template-columns:1fr 1fr;gap:12px}
+.m .gg figure.big{grid-column:1/-1}
+.m .gg figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .h2{font-size:28px}
+.m .mail a{font-size:22px}
+.m .cube-wrap{height:46vh}
+.m .globe{height:56vh}
+.m .cols{column-count:1}
+.m .wins{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin-top:0}
+.m .secs,.m .th3{display:none}
+.m .dsh h2{font-size:22px}
+.m .facts.row{grid-auto-flow:row}
+.m .tech li{grid-template-columns:1fr;gap:8px}
+.m .fill.dids,.m .tlg{grid-template-columns:1fr}
+.m .gg.n3 figure:last-child{width:auto}
+.m .dh{font-size:25px}
+.m .sf{display:none}
+
+/* 인쇄(PDF): 같은 슬라이드를 A4 가로 한 장씩 */
+@media print{
+  @page{size:297mm 210mm;margin:0}
+  html,body{height:auto;overflow:visible!important;background:#080808}
+  #bg,.light,.top,.stage,.detail,#measure{display:none!important}
+  #print{display:block}
+  #print .sf{display:flex}
+  #print .page{width:auto;height:auto;position:static}
+  #print .slide{position:relative;left:0;top:0;transform:none;break-after:page;
+    background:radial-gradient(70% 70% at 88% 12%,rgba(25,84,108,.34),transparent 62%),radial-gradient(55% 55% at 0% 100%,rgba(245,237,219,.045),transparent 60%),#080808}
+  #print .pj .go,#print .cap3d,#print [data-goto]{display:none}
+  .face,.it{transform:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+}
+</style>
+
+<div id="app">
+  <div class="light" aria-hidden="true"></div>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="name" href="#/intro" data-go="0">김해준 <small>Frontend Developer</small></a>
+    <nav aria-label="메뉴"><ul class="menu" id="menu"></ul></nav>
+  </header>
+
+  <main class="stage" id="stage" aria-label="포트폴리오 슬라이드 (옆으로 끌어서 넘기기)" aria-roledescription="carousel">
+    <div class="track" id="track"></div>
+  </main>
+
+
+  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="프로젝트 상세" inert>
+    <div class="dbar">
+      <a class="back" href="#/work" data-back><span aria-hidden="true">↑</span> 목록으로</a>
+      <p class="ttl" id="dttl"></p>
+    </div>
+    <div class="dstage" id="dstage"><div class="track" id="dtrack"></div></div>
+  </div>
+  <div id="measure" class="page" aria-hidden="true"></div>
+  <div id="print"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.PORTFOLIO
+  const $ = s => document.querySelector(s)
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  const pad = n => String(n).padStart(2, '0')
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches
+  const mobileMQ = matchMedia('(max-width: 760px)')
+  const W = 1122, H = 793
+  const root = document.documentElement
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+
+  const app = $('#app'), stage = $('#stage'), track = $('#track'), det = $('#detail'), dstage = $('#dstage'), dtrack = $('#dtrack'), measure = $('#measure')
+  const SECS = ['intro', 'work', 'side', 'pubs', 'contact']
+  const LABEL = { intro: '인트로', work: '회사 프로젝트', side: '개인 프로젝트', pubs: '논문 · 특허', contact: '연락' }
+  /* 프로젝트는 회사에서 한 것과 개인으로 한 것을 나눈다 (org가 '사이드'로 시작하면 개인) */
+  const isMine = c => /^사이드/.test(c.org)
+  /* 회사 프로젝트는 회사별로 (data.js companies 순서) */
+  const COS = (D.companies || []).map(co => ({ ...co, list: D.cases.filter(c => !isMine(c) && c.org.startsWith(co.name)) })).filter(co => co.list.length)
+  const WORK = COS.flatMap(co => co.list), MINE = D.cases.filter(isMine), ORDER = [...WORK, ...MINE]
+  const grpOf = c => isMine(c) ? ['개인 프로젝트', MINE] : (co => [co.name, co.list])(COS.find(co => co.list.includes(c)))
+  let dsecStart = [0, 1, 2, 3], mobile = false, S = 1, inDetail = false, fromApp = false, sel = 0, pages = []
+
+  const shotsOf = c => (c.shots || []).filter(s => s.src)
+  const fact = (c, ...k) => ((c.facts || []).find(f => k.includes(f[0])) || ['', ''])[1]
+  const period = c => fact(c, '기간', '시기')
+  const tags = (l, max) => { l = l || []; const s = max ? l.slice(0, max) : l; return s.map(t => `<span class="tag">${esc(t)}</span>`).join('') + (max && l.length > max ? `<span class="tag">+${l.length - max}</span>` : '') }
+  const sf = label => `<footer class="sf"><span>김해준 · 프론트엔드 포트폴리오${label ? ' · ' + esc(label) : ''}</span><span class="pgno"></span></footer>`
+
+  $('#menu').innerHTML = SECS.map((n, i) => `<li><a href="#/${n}" data-go="${i}"><span>${pad(i + 1)}</span>${LABEL[n]}</a></li>`).join('')
+
+  /* 한 장에 들어가는 만큼씩 나누기: 보이지 않는 곳에 실제 크기로 그려 보고 넘치는 항목부터 다음 장으로 */
+  const fits = (el, box) => { const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return r.bottom <= b.bottom + 1 && r.right <= b.right + 1 }
+  const paginate = (items, frame) => {
+    const out = []; let rest = items.slice()
+    while (rest.length) {
+      measure.innerHTML = frame(rest.join(''), out.length, 9)
+      const box = measure.querySelector('.fill'), kids = [...box.children]
+      let n = kids.findIndex(el => !fits(el, box))
+      if (n < 0) n = kids.length; if (n === 0) n = 1
+      out.push(rest.slice(0, n)); rest = rest.slice(n)
+    }
+    measure.innerHTML = ''
+    return out.map((p, k) => frame(p.map((h, j) => h.replace('data-k', `style="--k:${j}"`)).join(''), k, out.length))
+  }
+
+  /* ── 메인 슬라이드 ───────── */
+  const heroTxt = `<p class="kicker">프론트엔드 개발자 · 4년차 · 정보보안 전공</p>
+    <h1 class="hh"><span>구조를 먼저 설계하고</span><span class="hl">보안까지 챙기는 개발자</span></h1>
+    <p class="lede">React 프론트엔드 개발자 김해준입니다. 3D 지도, LLM 서비스, 대용량 데이터 시각화를 만들어 왔습니다. 팀이 같이 쓰는 기반을 만드는 일을 좋아하고, 회사 밖에서도 오픈소스를 운영하고 발표하고 앱을 직접 출시합니다.</p>
+    <div class="actions"><a class="btn primary" href="https://github.com/ravenkim" draggable="false">GitHub <span aria-hidden="true">↗</span></a><a class="btn line" href="https://velog.io/@ravenkim" draggable="false">velog 블로그</a><a class="btn line" href="https://ravenkim97.tistory.com/" draggable="false">tistory 블로그</a></div>`
+  /* 개발자로서 나를 보여 주는 특징 4가지 (근거는 아래 작은 글씨) */
+  const TRAITS = [
+    `<li><i>01</i><b>측정하고 고칩니다</b><p>느리다는 말 대신 수치로 원인을 찾고, 고치기 전후를 기록으로 남깁니다.</p><small>JS Heap −86% · Lighthouse 45 → 95</small></li>`,
+    `<li><i>02</i><b>같이 쓰는 구조를 만듭니다</b><p>공통 컴포넌트, 보일러플레이트, 개발 가이드로 팀이 더 빨리 시작하게 합니다.</p><small>오픈소스 SimpleScaffold · 도입 1달 → 2주</small></li>`,
+    `<li><i>03</i><b>보안을 처음부터 넣습니다</b><p>정보보안 전공. 인증 흐름과 배포 보안을 설계 단계에서 챙깁니다.</p><small>보안 저널 논문 · 서버 침해 직접 대응</small></li>`,
+    `<li><i>04</i><b>끝까지 직접 해 봅니다</b><p>화면에서 멈추지 않고 백엔드·인프라·출시·운영까지 손을 댑니다.</p><small>토스 미니앱 1인 출시 · FEConf 2026 발표</small></li>`]
+  const traitsHtml = `<ul class="traits" aria-label="개발자로서의 특징">${TRAITS.join('')}</ul>`
+  const idHtml = `<div class="idw" data-viz="idcard"><article class="idc" aria-label="프로필 카드">
+    <div class="idc-top"><span class="idc-chip" aria-hidden="true"></span><span class="idc-k">PROFILE</span></div>
+    <p class="idc-n">김해준</p><p class="idc-r">Frontend Developer · React · TypeScript</p>
+    <p class="idc-t"><span>#호기심</span><span>#성실함</span><span>#다양한</span><span>#무거운엉덩이</span></p>
+    <p class="idc-f"><span>github.com/ravenkim</span><span>velog · tistory</span></p>
+    <span class="glare"></span></article></div><p class="cap3d">마우스를 따라 기울어집니다</p>`
+  const aboutTxt = `<p class="kicker">01 · 인트로</p><h2 class="h2">소개</h2>
+    <p>공통 컴포넌트, 보일러플레이트, 개발 가이드처럼 다른 개발자가 더 빨리 일할 수 있게 하는 코드를 만드는 데 시간을 많이 씁니다. 유클리드소프트에서 만든 공통 구조는 지금 오픈소스 SimpleScaffold로 이어지고 있습니다.</p>
+    <p>화면이 느리다는 이야기를 들으면 먼저 측정합니다. 개선 전후 수치를 남겨 두면 고친 결과를 설명하기 쉽고, 나중에 다시 느려졌을 때도 바로 알 수 있습니다.</p>
+    <p>정보보안을 전공했습니다. 운영 서버 침해 사고를 직접 대응한 뒤로는 배포 플랫폼에 시크릿 노출 차단과 이미지 보안 스캔을 기본으로 넣고 있습니다.</p>`
+  const skillsHtml = `<dl class="skills">
+    <div><dt>프론트엔드</dt><dd>${tags(['React', 'TypeScript', 'Vite', 'Next.js', 'Redux Toolkit', 'TanStack Query', 'Tailwind'])}</dd></div>
+    <div><dt>지도 · 시각화</dt><dd>${tags(['Cesium', '3D Tiles', 'turf', 'D3.js'])}</dd></div>
+    <div><dt>플랫폼</dt><dd>${tags(['Module Federation', 'qiankun', 'Turborepo', 'Storybook'])}</dd></div>
+    <div><dt>백엔드 · 인프라</dt><dd>${tags(['FastAPI', 'Spring Boot', 'Django', 'k3s · Helm', 'Jenkins', 'Docker'])}</dd></div></dl>`
+  const cubeHtml = `<div class="cube-wrap" data-viz="cube" aria-hidden="true"><div class="cube"><span>React</span><span>Cesium</span><span>TypeScript</span><span>Vite</span><span>k3s</span><span>FastAPI</span></div></div><p class="cap3d">마우스를 따라 기울어집니다</p>`
+  const contactTxt = `<p class="kicker">05 · 연락</p><h2 class="h2">연락</h2><p class="say">채용이나 협업 제안은 메일로 부탁드립니다.</p>
+    <div class="mail"><a href="mailto:ravenkim97@naver.com" class="mailto" draggable="false">ravenkim97@naver.com</a><button class="copy" type="button">복사</button></div>
+    <dl class="links">
+      <div><dt>GitHub</dt><dd><a href="https://github.com/ravenkim" draggable="false">github.com/ravenkim</a></dd></div>
+      <div><dt>블로그</dt><dd><a href="https://velog.io/@ravenkim" draggable="false">velog</a> · <a href="https://ravenkim97.tistory.com/" draggable="false">tistory</a></dd></div>
+      <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/heajun-kim-728097187/" draggable="false">heajun-kim</a></dd></div></dl>`
+  const globeHtml = `<div class="viz globe"><canvas data-viz="globe" role="img" aria-label="프로젝트를 진행한 도시가 표시된 3D 지구본"></canvas></div><p class="cap3d">프로젝트를 진행한 도시 · 고양 · 과천 · 대전 · 싱가포르</p>`
+
+  const thumb = c => {
+    const s = shotsOf(c)
+    if (c.phone && s.length) return `<div class="thumb phones">${s.slice(0, 3).map(x => `<img src="${esc(x.src)}" alt="" width="636" height="1048" draggable="false">`).join('')}</div>`
+    if (s.length) return `<div class="thumb"><img src="${esc(s[0].src)}" alt="" width="1600" height="900" draggable="false"></div>`
+    const p = c.problems && c.problems[0]
+    return `<div class="thumb num"><b>${esc(p ? p.big : c.key)}</b><span>${esc(p ? p.r : '')}</span></div>`
+  }
+  const card = (c, i) => `<a class="pj" href="#/p/${c.id}" id="pj-${c.id}" draggable="false" data-k>
+    <div class="face">${thumb(c)}<span class="no">${pad(grpOf(c)[1].indexOf(c) + 1)}</span>
+      <div class="body"><p class="meta">${esc(c.org)} · ${esc(period(c))}</p><h3>${esc(c.title)}</h3><p class="one">${md(c.one)}</p>${fact(c, '역할') ? `<p class="role">${esc(fact(c, '역할'))}</p>` : ''}
+        <div class="foot"><span class="badge">${esc(c.key)}</span><span class="go">자세히 <span aria-hidden="true">↑</span></span></div></div>
+      <span class="glare"></span></div></a>`
+  const item = x => {
+    const [date, ...rest] = x.when.split(' · ')
+    const sub = [rest.join(' · '), x.stack].filter(Boolean).join(' · ')
+    return `<li class="it" data-k><span class="w">${esc(date)}</span>${x.link ? `<a class="t" href="${esc(x.link)}" draggable="false">${esc(x.title)}</a>` : `<span class="t">${esc(x.title)}</span>`}<p class="x">${md(x.text)}</p>${sub ? `<p class="k">${esc(sub)}</p>` : ''}</li>`
+  }
+  const head = (kick, title, n, k, total, desc) => `<header class="sh"><div><p class="kicker">${kick}</p><h2 class="h2">${title}${n ? `<span class="n">${pad(n)}</span>` : ''}</h2>${desc ? `<p class="desc">${desc}</p>` : ''}</div>${total > 1 ? `<p class="pg">${k + 1} / ${total}</p>` : ''}</header>`
+
+  const buildMain = () => {
+    const P = []
+    const add = (sec, html) => P.push({ sec, html })
+    if (!mobile) add('intro', `<div class="slide"><div class="split"><div class="col">${heroTxt}</div><div class="col c">${idHtml}</div></div>${traitsHtml}${sf()}</div>`)
+    else { add('intro', `<div class="slide"><div class="split"><div class="col">${heroTxt}</div></div></div>`); paginate(TRAITS, items => `<div class="slide"><ul class="fill traits" aria-label="개발자로서의 특징">${items}</ul></div>`).forEach(h => add('intro', h)); add('intro', `<div class="slide"><div class="split"><div class="col c">${idHtml}</div></div></div>`) }
+    /* 소개는 인트로 안에 */
+    if (!mobile) add('intro', `<div class="slide"><div class="split ab"><div class="col abp">${aboutTxt}${skillsHtml}</div><div class="col c">${cubeHtml}</div></div>${sf('소개')}</div>`)
+    else { add('intro', `<div class="slide"><div class="split"><div class="col abp">${aboutTxt}</div></div></div>`); add('intro', `<div class="slide"><div class="split"><div class="col">${skillsHtml}</div></div></div>`); add('intro', `<div class="slide"><div class="split"><div class="col c">${cubeHtml}</div></div></div>`) }
+    /* 회사 프로젝트: 상세가 있는 카드 → 요약만 있는 작업 */
+    /* 회사마다: 그 회사에서 한 일 요약 → 프로젝트 - 회사명 */
+    COS.forEach(co => {
+      const coHead = (k, n) => head('02 · 회사 프로젝트', esc(co.name), 0, k, n, `${esc(co.when)} · ${esc(co.role)}`)
+      const doneHtml = `<p class="coab">${esc(co.about)}</p><ul class="cd">${(co.did || []).map(x => `<li>${md(x)}</li>`).join('')}</ul>`
+      const numsHtml = `<ul class="conums">${(co.nums || []).map(([b, t]) => `<li><b>${esc(b)}</b><p>${esc(t)}</p></li>`).join('')}</ul>`
+      const listHtml = `<div class="colist"><p class="lb">프로젝트 ${pad(co.list.length)}</p><ol>${co.list.map((c, j) => `<li><a href="#/p/${c.id}" draggable="false"><b>${pad(j + 1)}</b>${esc(c.title)}</a></li>`).join('')}</ol></div>`
+      if (!mobile) add('work', `<div class="slide">${coHead(0, 1)}<div class="fill cos"><div>${doneHtml}</div><div>${numsHtml}${listHtml}</div></div>${sf('회사 프로젝트 · ' + co.name)}</div>`)
+      else paginate([`<section class="blk plain" data-k>${doneHtml}</section>`, `<section class="blk plain" data-k>${numsHtml}</section>`, `<section class="blk plain" data-k>${listHtml}</section>`], (items, k, n) => `<div class="slide">${coHead(k, n)}<div class="fill mcol">${items}</div></div>`).forEach(h => add('work', h))
+      paginate(co.list.map(card), (items, k, n) => `<div class="slide">${head('02 · 회사 프로젝트', `프로젝트 – ${esc(co.name)}`, co.list.length, k, n)}<div class="fill gpj gco">${items}</div>${sf('회사 프로젝트 · ' + co.name)}</div>`).forEach(h => add('work', h))
+    })
+    /* 개인 프로젝트: 직접 출시한 앱 카드 + 오픈소스 · 발표 · 공모전 · 논문 */
+    paginate([...MINE.map(c => `<li class="cardli" data-k>${card(c)}</li>`), ...D.side.map(item)], (items, k, n) => `<div class="slide">${head('03 · 개인 프로젝트', '개인 프로젝트', MINE.length + D.side.length, k, n, '회사 밖에서 직접 만든 앱, 오픈소스, 발표, 공모전, 논문입니다.')}<ul class="fill git gmine">${items}</ul>${sf('개인 프로젝트')}</div>`).forEach(h => add('side', h))
+    /* 논문 · 특허 */
+    const pubItem = x => `<li class="pub" data-k><div class="kd"><span class="badge">${esc(x.kind)}</span><span>${esc(x.when)}</span></div><div><h3>${esc(x.title)}</h3>${x.venue ? `<p class="vn">${esc(x.venue)}</p>` : ''}<p class="x">${md(x.text)}</p>${(x.links || []).length ? `<p class="ln">${x.links.map(([t, u]) => `<a href="${esc(u)}" draggable="false">${esc(t)} ↗</a>`).join('')}</p>` : ''}</div></li>`
+    const pubs = D.pubs || [], kinds = [...new Set(pubs.map(x => x.kind))]
+    paginate(pubs.map(pubItem), (items, k, n) => `<div class="slide">${head('04 · 논문 · 특허', '논문 · 특허', pubs.length, k, n, kinds.map(t => `${t} ${pubs.filter(x => x.kind === t).length}건`).join(' · '))}<ul class="fill gpub">${items}</ul>${sf('논문 · 특허')}</div>`).forEach(h => add('pubs', h))
+    if (!mobile) add('contact', `<div class="slide"><div class="split"><div class="col ct">${contactTxt}</div><div class="col c">${globeHtml}</div></div>${sf('연락')}</div>`)
+    else { add('contact', `<div class="slide"><div class="split"><div class="col ct">${contactTxt}</div></div></div>`); add('contact', `<div class="slide"><div class="split"><div class="col c">${globeHtml}</div></div></div>`) }
+    return P
+  }
+
+  /* ── 상세 슬라이드: 모든 프로젝트가 같은 순서 ───────── 
+     01 Overview(개요·배경·사용자·내 범위) → 02 UI Gallery(화면 전체) → 03 Tech Stack(무엇으로, 어디에) → 04 My Role(맡은 일 → 개선한 것) */
+  const ROLEK = ['역할', '비중', '커밋']
+  const dsecs = c => [['Overview', '개요'], (c.shots || []).length ? ['UI Gallery', '화면'] : ['Timeline', '대응 과정'], ['Tech Stack', '기술 스택'], ['My Role', '기여 역할']]
+  const coverVisual = c => {
+    const s = shotsOf(c)
+    if (c.phone && s.length) return `<div class="cphones">${s.slice(0, 3).map(x => `<img src="${esc(x.src)}" alt="${esc(x.cap)}" width="636" height="1048" draggable="false">`).join('')}</div>`
+    if (s.length) return `<figure class="cimg"><img src="${esc(s[0].src)}" alt="${esc(s[0].cap)}" width="1600" height="900" draggable="false"><figcaption><b>01</b>${esc(s[0].cap)}</figcaption></figure>`
+    return `<div class="bignum"><b>${esc(c.key)}</b><span>${esc(c.problems[0] ? c.problems[0].r : '')}</span>${(c.shots || []).length ? '<small>화면 캡처는 공개 범위를 확인한 뒤 추가합니다</small>' : ''}</div>`
+  }
+  const factsDl = (l, cls) => l.length ? `<dl class="facts ${cls || ''}">${l.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''
+  const ovFacts = c => (c.facts || []).filter(f => !ROLEK.includes(f[0]))
+  const roleFacts = c => (c.facts || []).filter(f => ROLEK.includes(f[0]))
+  const ovHead = c => `<p class="meta">${esc(c.org)}</p><h1 class="dh">${esc(c.title)}</h1><p class="one">${md(c.one)}</p>`
+  const ovList = c => `<dl class="ovl">${(c.ov || []).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${md(b)}</dd></div>`).join('')}</dl>`
+  const winsHtml = c => `<ul class="wins">${c.problems.map(p => `<li><b>${esc(p.big)}</b><p>${esc(p.r)}</p></li>`).join('')}</ul>`
+  const fig = (x, i, phone, cls) => x.src
+    ? `<figure${cls ? ` class="${cls}"` : ''} data-k><img src="${esc(x.src)}" alt="${esc(x.cap)}" width="${phone ? 636 : 1600}" height="${phone ? 1048 : 900}" draggable="false"><figcaption><b>${pad(i + 1)}</b>${esc(x.cap)}</figcaption></figure>`
+    : `<figure${cls ? ` class="${cls}"` : ''} data-k><div class="ph"><span>캡처 추가 예정</span></div><figcaption><b>${pad(i + 1)}</b>${esc(x.cap)}</figcaption></figure>`
+  const techRow = t => `<li data-k><span class="g">${esc(t[0])}</span><span class="tags">${t[1].map(x => `<span class="tag">${esc(x)}</span>`).join('')}</span><span class="u">${md(t[2])}</span></li>`
+  const probBlk = (p, j) => `<article class="blk prob" data-k><p class="lb">개선 ${pad(j + 1)}</p><h3>${md(p.p)}</h3><dl>
+        <div><dt>원인</dt><dd>${md(p.c)}</dd></div><div><dt>해결</dt><dd>${md(p.f)}</dd></div>
+        <div class="res"><dt>결과</dt><dd><b>${esc(p.big)}</b>${md(p.r)}</dd></div></dl></article>`
+  const retroBlk = (c, nx) => `<section class="blk retro" data-k><p class="lb">회고</p><p>${md(c.retro)}</p><p class="nextp">${c.link ? `<a class="golink" href="${esc(c.link[1])}" draggable="false">${esc(c.link[0])} <span aria-hidden="true">→</span></a>` : ''}<a class="golink" href="#/p/${nx.id}" data-goto="${nx.id}" draggable="false">다음 프로젝트 · ${esc(nx.title)} <span aria-hidden="true">→</span></a></p></section>`
+
+  const bento = (all, frame) => {
+    const n = all.length - 1
+    if (n < 1) return frame(1, 'gg n1')(fig(all[0], 0), 0, 1)
+    const C = n <= 5 ? 3 : 4, R = n <= 2 ? 2 : 3, room = C * R - 4, CAP = 24, G = 14, FW = 1010, FH = 540
+    const w = Math.floor(Math.min((FW - (C - 1) * G) / C, ((FH - (R - 1) * G) / R - CAP) * 16 / 9)), h = Math.round(w * 9 / 16 + CAP)
+    const smalls = all.slice(1, 1 + room), left = room - smalls.length
+    const info = left > 0 ? `<div class="ginfo" style="grid-column:span ${left}"><p class="lb">화면 구성 · ${pad(all.length)}</p><ol>${all.map((x, j) => `<li class="${x.src ? '' : 'no-src'}"><b>${pad(j + 1)}</b>${esc(x.cap)}${x.src ? '' : ' (캡처 추가 예정)'}</li>`).join('')}</ol></div>` : ''
+    return frame(1, 'gg bento', '', '', `style="grid-template-columns:repeat(${C},${w}px);grid-template-rows:repeat(${R},${h}px)"`)(fig(all[0], 0, false, 'big') + smalls.map((x, j) => fig(x, j + 1)).join('') + info, 0, 1)
+  }
+  const buildCase = (c, i) => {
+    measure.classList.add('det')
+    const P = [], n = D.cases.length, names = dsecs(c), all = c.shots || []
+    const [gl, gList] = grpOf(c), kick = `${gl} ${pad(gList.indexOf(c) + 1)} / ${pad(gList.length)} · ${esc(c.title)}`
+    const hdr = (si, sub, k, total) => `<header class="dsh"><div><p class="kicker">${kick}</p><h2><span class="sn">${pad(si + 1)}</span>${names[si][0]}<small>${sub || names[si][1]}</small>${total > 1 ? `<span class="pg">${k + 1} / ${total}</span>` : ''}</h2></div>
+      <nav class="secs" aria-label="프로젝트 목차">${names.map((x, j) => `<a href="#" data-dsec="${j}" aria-current="${j === si}" draggable="false">${pad(j + 1)} ${x[0]}</a>`).join('')}</nav></header>`
+    const frame = (si, cls, sub, pre, attrs) => (items, k, total) => `<div class="slide">${hdr(si, sub, k, total)}${pre && k === 0 ? pre : ''}<div class="fill ${cls}"${attrs ? ' ' + attrs : ''}>${items}</div>${sf(c.title)}</div>`
+    const add = (si, list) => list.forEach(h => P.push({ si, h }))
+
+    /* 01 Overview */
+    if (!mobile) add(0, [`<div class="slide">${hdr(0, '', 0, 1)}<div class="ov cov"><div class="col">${ovHead(c)}${ovList(c)}</div><div class="col c">${coverVisual(c)}</div></div>${factsDl(ovFacts(c), 'row')}${sf(c.title)}</div>`])
+    else add(0, paginate([`<section class="cov" data-k>${ovHead(c)}</section>`, `<section data-k>${ovList(c)}</section>`, `<section data-k>${factsDl(ovFacts(c))}</section>`, `<section data-k>${coverVisual(c)}</section>`], frame(0, 'mcol')))
+
+    /* 02 UI Gallery (화면이 없는 일은 대응 과정) */
+    if (!all.length) add(1, paginate((c.timeline || []).map(t => `<li class="${t.hit ? 'hit' : ''}" data-k><strong>${esc(t.t)}</strong><span>${md(t.d)}</span></li>`), frame(1, 'tlg')))
+    else if (c.phone) add(1, mobile ? paginate(all.map((x, j) => fig(x, j, true)), frame(1, 'gg phones')) : [frame(1, 'gg phones')(all.map((x, j) => fig(x, j, true)).join(''), 0, 1)])
+    else if (mobile) add(1, paginate(all.map((x, j) => fig(x, j, false, j ? '' : 'big')), frame(1, 'gg')))
+    else add(1, [bento(all, frame)])
+
+    /* 03 Tech Stack */
+    add(2, paginate((c.tech || []).map(techRow), frame(2, 'tech', '', `<p class="th3"><span>분류</span><span>무엇으로</span><span>어디에 썼는지</span></p>`)))
+
+    /* 04 My Role: 맡은 일 → 개선한 것 */
+    add(3, paginate(c.did.map((d, j) => `<li data-k><i>${pad(j + 1)}</i><span>${md(d)}</span></li>`), frame(3, 'dids', '맡은 일', factsDl(roleFacts(c), 'row rstrip'))))
+    const nx = ORDER[(ORDER.indexOf(c) + 1) % ORDER.length]
+    if (!mobile) add(3, paginate([...c.problems.map(probBlk), retroBlk(c, nx)], frame(3, 'cols', '개선한 것', winsHtml(c))))
+    /* 폰: 한 화면에 안 들어가는 긴 카드는 문제·원인 / 해결·결과 두 장으로 나눈다 */
+    else add(3, paginate([`<section class="blk plain" data-k>${winsHtml(c)}</section>`, ...c.problems.flatMap((p, j) => [
+      `<article class="blk prob" data-k><p class="lb">개선 ${pad(j + 1)}</p><h3>${md(p.p)}</h3><dl><div><dt>원인</dt><dd>${md(p.c)}</dd></div></dl></article>`,
+      `<article class="blk prob" data-k><p class="lb">개선 ${pad(j + 1)} · 해결</p><dl><div><dt>해결</dt><dd>${md(p.f)}</dd></div><div class="res"><dt>결과</dt><dd><b>${esc(p.big)}</b>${md(p.r)}</dd></div></dl></article>`]), retroBlk(c, nx)], frame(3, 'cols', '개선한 것')))
+    measure.classList.remove('det')
+    return P
+  }
+
+  /* ── 한 장씩 넘기는 판: 끌기 · 휠 · 키보드 ───────── */
+  const Deck = (st, tr, onPage) => {
+    let n = 0, p = 0, x = 0, tx = 0, drag = null, moved = false, suppress = false, vv = 0, lastV = null, lt = 0, shown = null
+    let wAcc = 0, wLast = 0, locked = false, lockEnd = 0
+    const vw = () => st.clientWidth
+    const show = () => { if (shown !== x) { shown = x; tr.style.transform = `translate3d(${(-x).toFixed(2)}px,0,0)` } }
+    const set = (i, instant) => {
+      const was = p
+      p = Math.max(0, Math.min(n - 1, i)); tx = p * vw()
+      if (instant) { x = tx; show() }
+      ;[...tr.children].forEach((el, k) => el.classList.toggle('on', k === p))
+      onPage && onPage(p, was)
+    }
+    const step = t => {
+      const dt = lt ? Math.min(100, t - lt) : 16.7; lt = t
+      const px = x, k = reduce ? 1 : drag && moved ? .55 : .12
+      x += (tx - x) * (1 - Math.pow(1 - k, dt / 16.7))
+      if (Math.abs(tx - x) < .3) x = tx
+      vv += (Math.max(-10, Math.min(10, (x - px) * .05)) - vv) * .2
+      const v = Math.abs(vv) < .02 ? 0 : +vv.toFixed(2)
+      if (v !== lastV) { lastV = v; tr.style.setProperty('--v', v) }
+      show()
+    }
+    st.addEventListener('pointerdown', e => { if (e.button === 0) { drag = { sx: e.clientX, sy: e.clientY, id: e.pointerId, h: [[e.timeStamp, e.clientX]] }; moved = false } })
+    st.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return
+      const dx = e.clientX - drag.sx
+      if (!moved) {
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - drag.sy) * 1.2) return
+        moved = true; st.setPointerCapture(drag.id); st.classList.add('dragging')
+      }
+      let v = p * vw() - dx
+      if (v < 0) v *= .3; else if (v > (n - 1) * vw()) v = (n - 1) * vw() + (v - (n - 1) * vw()) * .3
+      tx = v
+      drag.h.push([e.timeStamp, e.clientX]); while (drag.h.length > 2 && e.timeStamp - drag.h[0][0] > 100) drag.h.shift()
+    })
+    const end = e => {
+      if (!drag || e.pointerId !== drag.id) return
+      if (moved) {
+        const h = drag.h, a = h[0], b = h[h.length - 1], vel = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0, dx = e.clientX - drag.sx
+        const d = dx < -vw() * .12 || vel < -.35 ? 1 : dx > vw() * .12 || vel > .35 ? -1 : 0
+        set(p + d); suppress = true; setTimeout(() => { suppress = false }, 0)
+        st.classList.remove('dragging')
+      }
+      drag = null; moved = false
+    }
+    st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end)
+    st.addEventListener('click', e => { if (suppress) { e.preventDefault(); e.stopPropagation(); suppress = false } }, true)
+    st.addEventListener('dragstart', e => e.preventDefault())
+    st.addEventListener('scroll', () => { st.scrollLeft = 0; st.scrollTop = 0 })
+    /* 휠: 한 번 굴리면 한 장. 트랙패드의 관성 스크롤은 잠깐 멈출 때까지 한 번으로 본다 */
+    const wheel = e => {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, now = e.timeStamp, gap = now - wLast
+      wLast = now
+      if (locked) { if (gap > 160 || now > lockEnd) locked = false; else return }
+      wAcc = gap > 250 ? d : wAcc + d
+      if (Math.abs(wAcc) >= 30) { set(p + Math.sign(wAcc)); wAcc = 0; locked = true; lockEnd = now + 900 }
+    }
+    tr.addEventListener('focusin', e => { const pg = e.target.closest('.page'), k = [...tr.children].indexOf(pg); if (k >= 0 && k !== p) set(k) })
+    return {
+      load (html, at) { tr.innerHTML = html; n = tr.children.length; p = 0; set(Math.min(at || 0, n - 1), true) },
+      resize () { x = tx = p * vw(); shown = null; show() },
+      set, step, wheel, next: d => set(p + d),
+      get p () { return p }, get n () { return n }, get x () { return x }, get vw () { return vw() }
+    }
+  }
+
+  const fillNums = tr => { const n = tr.children.length; [...tr.children].forEach((pg, k) => $$('.pgno', pg).forEach(e => { e.textContent = `${pad(k + 1)} / ${pad(n)}` })) }
+  const firstOf = sec => Math.max(0, pages.findIndex(p => p.sec === sec))
+  let curSec = -1
+  const main = Deck(stage, track, p => {
+    const sec = pages[p] ? pages[p].sec : 'intro', i = SECS.indexOf(sec)
+    $$('#menu a').forEach((a, k) => a.setAttribute('aria-current', String(k === i)))
+    if (!inDetail) history.replaceState(null, '', '#/' + sec)
+    if (bg && i !== curSec) bg.to(i, performance.now(), curSec < 0)
+    curSec = i
+  })
+  const dk = Deck(dstage, dtrack)
+
+  const go = i => main.set(firstOf(SECS[Math.max(0, Math.min(SECS.length - 1, i))]))
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-go]')
+    if (a) { e.preventDefault(); go(+a.dataset.go); return }
+    const cp = e.target.closest('.copy')
+    if (cp) copyMail(cp)
+  })
+  addEventListener('wheel', e => { e.preventDefault(); (inDetail ? dk : main).wheel(e) }, { passive: false })
+
+  /* 3D 기울이기 (마우스) */
+  const tilt = (el, target, max) => {
+    if (reduce || !fine) return
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+      target.style.setProperty('--ry', ((x - .5) * max * 2).toFixed(2) + 'deg'); target.style.setProperty('--rx', ((.5 - y) * max * 2).toFixed(2) + 'deg')
+      target.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); target.style.setProperty('--gy', (y * 100).toFixed(1) + '%')
+    })
+    el.addEventListener('pointerleave', () => { target.style.setProperty('--rx', '0deg'); target.style.setProperty('--ry', '0deg') })
+  }
+
+  /* 메인 판 다시 그리기 (처음, 글꼴 로드 뒤, 폰↔PC 전환 뒤) */
+  let viz = []
+  const renderMain = () => {
+    const keep = pages[main.p] ? { sec: pages[main.p].sec, off: main.p - firstOf(pages[main.p].sec) } : null
+    pages = buildMain()
+    let at = 0
+    if (keep) { const f = firstOf(keep.sec), cnt = pages.filter(p => p.sec === keep.sec).length; at = f + Math.min(keep.off, cnt - 1) }
+    main.load(pages.map(p => `<div class="page" data-sec="${p.sec}">${p.html}</div>`).join(''), at)
+    fillNums(track)
+    $$('.pj', track).forEach(p => tilt(p, p.querySelector('.face'), 6))
+    viz = mountViz(track)
+  }
+
+  /* 상세 */
+  const fill = (i, at) => {
+    const c = D.cases[i]
+    sel = i
+    const P = buildCase(c, i)
+    dsecStart = [0, 1, 2, 3].map(k => P.findIndex(p => p.si === k))
+    dk.load(P.map(p => `<div class="page" data-sec="case">${p.h}</div>`).join(''), at || 0)
+    fillNums(dtrack)
+    $('#dttl').textContent = c.title
+    document.title = c.title + ' · 김해준 포트폴리오'
+    /* 뒤로 갔을 때 그 카드가 있는 장이 보이도록 */
+    const pg = $('#pj-' + c.id) && $('#pj-' + c.id).closest('.page')
+    if (pg) main.set([...track.children].indexOf(pg), true)
+  }
+  const openDetail = i => {
+    const was = inDetail
+    inDetail = true
+    fill(i)
+    if (was) return
+    det.inert = false; stage.inert = true; $('.top').inert = true
+    app.classList.add('down')
+    det.querySelector('.back').focus({ preventScroll: true })
+  }
+  const closeDetail = () => {
+    if (!inDetail) return
+    inDetail = false
+    app.classList.remove('down')
+    det.inert = true; stage.inert = false; $('.top').inert = false
+    document.title = '김해준 포트폴리오'
+    history.replaceState(null, '', '#/' + (pages[main.p] ? pages[main.p].sec : 'work'))
+    const cardEl = $('#pj-' + D.cases[sel].id); cardEl && cardEl.focus({ preventScroll: true })
+  }
+  const back = () => {
+    if (fromApp) { fromApp = false; history.back() }
+    else { history.replaceState(null, '', '#/work'); closeDetail() }
+  }
+  det.addEventListener('click', e => {
+    const b = e.target.closest('[data-back]'), g = e.target.closest('[data-goto]'), ds = e.target.closest('[data-dsec]')
+    if (ds) { e.preventDefault(); dk.set(Math.max(0, dsecStart[+ds.dataset.dsec])); return }
+    if (b) { e.preventDefault(); back() }
+    if (g && g.dataset.goto) {
+      e.preventDefault()
+      history.replaceState(null, '', '#/p/' + g.dataset.goto)
+      fill(D.cases.findIndex(c => c.id === g.dataset.goto))
+    }
+  })
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea') || e.altKey || e.metaKey || e.ctrlKey) return
+    const r = inDetail ? dk : main
+    if (inDetail && e.key === 'Escape') { e.preventDefault(); back(); return }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); r.next(1) }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); r.next(-1) }
+    else if (e.key === 'Home') { e.preventDefault(); r.set(0) }
+    else if (e.key === 'End') { e.preventDefault(); r.set(r.n - 1) }
+  })
+
+  /* 주소 (#/work = 메뉴, #/p/goyang = 상세) */
+  const route = () => {
+    const m = location.hash.match(/^#\/p\/([\w-]+)$/)
+    const i = m ? D.cases.findIndex(c => c.id === m[1]) : -1
+    if (i >= 0) { openDetail(i); return }
+    const s = SECS.indexOf((location.hash.match(/^#\/(\w+)$/) || [])[1])
+    if (inDetail) { closeDetail(); return }
+    main.set(firstOf(SECS[s < 0 ? 0 : s]), true)
+  }
+  addEventListener('hashchange', () => { if (/^#\/p\//.test(location.hash)) fromApp = true; route() })
+
+  /* 화면 크기에 맞춰 슬라이드 배율 계산 */
+  const layout = () => {
+    const tb = mobile ? 56 : 64, bb = 0
+    const ah = innerHeight - tb - bb - 16, aw = innerWidth - 40
+    S = Math.min(aw / W, ah / H)
+    root.style.setProperty('--s', S.toFixed(4)); root.style.setProperty('--cy', (tb + 8 + ah / 2).toFixed(1) + 'px')
+    const dh = innerHeight - 64 - 20, DS = Math.min(aw / W, dh / H)
+    root.style.setProperty('--ds', DS.toFixed(4)); root.style.setProperty('--dcy', (64 + 10 + dh / 2).toFixed(1) + 'px')
+  }
+  const setMode = () => { mobile = mobileMQ.matches; root.classList.toggle('m', mobile) }
+  let rT, lastW = innerWidth, lastH = innerHeight
+  addEventListener('resize', () => {
+    layout(); main.resize(); dk.resize()
+    clearTimeout(rT); rT = setTimeout(() => {
+      const was = mobile; setMode()
+      /* 폰↔PC가 바뀌었거나, 폰에서 화면 크기가 바뀌면 다시 나눈다 (PC 슬라이드는 크기가 고정이라 배율만 바꾸면 됨) */
+      if (was !== mobile || (mobile && (Math.abs(innerWidth - lastW) > 40 || Math.abs(innerHeight - lastH) > 80))) {
+        lastW = innerWidth; lastH = innerHeight; layout(); renderMain(); if (inDetail) fill(sel, dk.p)
+      }
+    }, 160)
+  })
+
+  const copyMail = async b => {
+    const t = 'ravenkim97@naver.com'
+    try { await navigator.clipboard.writeText(t); b.textContent = '복사됨' } catch { b.textContent = t }
+    setTimeout(() => { b.textContent = '복사' }, 2000)
+  }
+
+  /* ── 3D: 지형 · 지구본 · 큐브 ───────── */
+  const fit = cv => {
+    const dpr = Math.min(3, (devicePixelRatio || 1) * (mobile ? 1 : Math.max(1, S))), w = cv.clientWidth, h = cv.clientHeight
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr) }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, w, h]
+  }
+  const makeIdcard = wrap => {
+    const el = wrap.querySelector('.idc')
+    let ox = 0, oy = 0, wx = 0, wy = 0
+    wrap.addEventListener('pointermove', e => {
+      const r = wrap.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+      wx = (x - .5) * 30; wy = (y - .5) * -22
+      el.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--gy', (y * 100).toFixed(1) + '%')
+    })
+    wrap.addEventListener('pointerleave', () => { wx = wy = 0 })
+    return t => {
+      ox += (wx - ox) * .08; oy += (wy - oy) * .08
+      const sway = reduce ? 0 : Math.sin(t * .0006) * 5
+      el.style.transform = `rotateX(${(6 + oy).toFixed(2)}deg) rotateY(${(-12 + sway + ox).toFixed(2)}deg)`
+    }
+  }
+  const makeGlobe = cv => {
+    const wrap = cv.parentElement, M = 700, pts = []
+    for (let k = 0; k < M; k++) { const y = 1 - 2 * (k + .5) / M, r = Math.sqrt(1 - y * y), th = k * 2.399963; pts.push([Math.cos(th) * r, y, Math.sin(th) * r]) }
+    const ll = (la, lo) => { la *= Math.PI / 180; lo *= Math.PI / 180; return [Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo)] }
+    const marks = [ll(37.66, 126.83), ll(37.43, 126.99), ll(36.35, 127.38), ll(1.35, 103.82)], MC = ['#F5EDDB', '#80B8CC', '#86C5A0', '#D6A477']
+    const base = (90 - 127) * Math.PI / 180
+    let nudge = 0, want = 0
+    wrap.addEventListener('pointermove', e => { const r = wrap.getBoundingClientRect(); want = ((e.clientX - r.left) / r.width - .5) * 1.2 })
+    wrap.addEventListener('pointerleave', () => { want = 0 })
+    return t => {
+      const [ctx, w, h] = fit(cv); ctx.clearRect(0, 0, w, h)
+      nudge += (want - nudge) * .05
+      const R = Math.min(w, h) * .42, ox = w / 2, oy = h / 2
+      const rot = base + Math.sin(t * .00016) * .45 + nudge, tl = .5
+      const cR = Math.cos(rot), sR = Math.sin(rot), cT = Math.cos(tl), sT = Math.sin(tl)
+      const T = ([x, y, z]) => { const x1 = x * cR - z * sR, z1 = x * sR + z * cR, y2 = y * cT - z1 * sT, z2 = y * sT + z1 * cT; return [ox + x1 * R, oy - y2 * R, z2] }
+      const glow = ctx.createRadialGradient(ox, oy, R * .2, ox, oy, R * 1.25)
+      glow.addColorStop(0, 'rgba(25,84,108,.4)'); glow.addColorStop(1, 'rgba(25,84,108,0)')
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(ox, oy, R * 1.25, 0, 7); ctx.fill()
+      ctx.strokeStyle = 'rgba(128,184,204,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ox, oy, R, 0, 7); ctx.stroke()
+      const line = f => { ctx.beginPath(); let pen = false; for (let k = 0; k <= 96; k++) { const [x, y, z] = T(f(k / 96 * Math.PI * 2)); if (z < 0) { pen = false; continue } pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true } ctx.stroke() }
+      ctx.strokeStyle = 'rgba(128,184,204,.26)'
+      for (let la = -60; la <= 60; la += 30) { const c = Math.cos(la * Math.PI / 180), s = Math.sin(la * Math.PI / 180); line(a => [c * Math.cos(a), s, c * Math.sin(a)]) }
+      for (let lo = 0; lo < 180; lo += 30) { const c = Math.cos(lo * Math.PI / 180), s = Math.sin(lo * Math.PI / 180); line(a => [Math.cos(a) * c, Math.sin(a), Math.cos(a) * s]) }
+      pts.forEach(p => {
+        const [x, y, z] = T(p)
+        if (z < 0) { ctx.fillStyle = 'rgba(40,108,134,.5)'; ctx.fillRect(x, y, 1.4, 1.4) }
+        else { const s = 1.2 + z * 1.4; ctx.fillStyle = `rgba(245,237,219,${(.25 + z * .6).toFixed(3)})`; ctx.fillRect(x - s / 2, y - s / 2, s, s) }
+      })
+      marks.forEach((m, k) => {
+        const [x, y, z] = T(m); if (z < .05) return
+        const pulse = (t * .0012 + k * .3) % 1
+        ctx.fillStyle = MC[k]; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill()
+        ctx.strokeStyle = MC[k]; ctx.globalAlpha = 1 - pulse; ctx.beginPath(); ctx.arc(x, y, 4 + pulse * 16, 0, 7); ctx.stroke(); ctx.globalAlpha = 1
+      })
+    }
+  }
+  const makeCube = wrap => {
+    const el = wrap.querySelector('.cube')
+    let ry = 30, last = 0, ox = 0, oy = 0, wx = 0, wy = 0
+    wrap.addEventListener('pointermove', e => { const r = wrap.getBoundingClientRect(); wx = ((e.clientX - r.left) / r.width - .5) * 80; wy = ((e.clientY - r.top) / r.height - .5) * -60 })
+    wrap.addEventListener('pointerleave', () => { wx = wy = 0 })
+    return t => {
+      const dt = last ? Math.min(50, t - last) : 0; last = t
+      if (!reduce) ry += dt * .018
+      ox += (wx - ox) * .08; oy += (wy - oy) * .08
+      el.style.transform = `rotateX(${(-22 + oy).toFixed(2)}deg) rotateY(${(ry + ox).toFixed(2)}deg)`
+    }
+  }
+  const mountViz = rootEl => $$('[data-viz]', rootEl).map(el => {
+    const k = el.dataset.viz, draw = k === 'idcard' ? makeIdcard(el) : k === 'globe' ? makeGlobe(el) : makeCube(el)
+    return { page: el.closest('.page'), draw }
+  })
+
+  /* 메뉴마다 다른 배경 (WebGL 한 장, 잠만보 팔레트).
+     0 인트로: 리본을 따라 흐르는 유리 조각 · 1 프로젝트: 보케 점으로 된 비틀린 실(chart-3) · 2 그 밖의 작업: 등고선 지형(chart-4) · 3 소개: 빛 기둥(chart-5) · 4 연락: 빛 터널
+     reactbits.dev의 Aero Shards, Ghost Fibers, Topography, Light Pillar, Light Tunnel을 참고해 WebGL1로 직접 작성 */
+  const bg = (() => {
+    const cv = $('#bg'), gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
+    if (!gl) { cv.remove(); return null }
+    const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x }
+    const pr = gl.createProgram()
+    try {
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'))
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;
+uniform vec2 uRes;uniform float uT,uA,uB,uMix,uS;uniform vec2 uM;
+const vec3 PRI=vec3(.098,.329,.424),PRH=vec3(.157,.424,.525),RING=vec3(.502,.722,.8),CREAM=vec3(.961,.929,.859),SEC=vec3(.125,.208,.251),ICE=vec3(.878,.929,.949);
+const vec3 CH3=vec3(.392,.584,.929),CH4=vec3(.525,.773,.627),CH5=vec3(.839,.643,.467);
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float sdTri(vec2 p,vec2 a,vec2 b,vec2 c){
+  vec2 e0=b-a,e1=c-b,e2=a-c,v0=p-a,v1=p-b,v2=p-c;
+  vec2 q0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.,1.),q1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.,1.),q2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.,1.);
+  float s=sign(e0.x*e2.y-e0.y*e2.x);
+  vec2 d=min(min(vec2(dot(q0,q0),s*(v0.x*e0.y-v0.y*e0.x)),vec2(dot(q1,q1),s*(v1.x*e1.y-v1.y*e1.x))),vec2(dot(q2,q2),s*(v2.x*e2.y-v2.y*e2.x)));
+  return -sqrt(d.x)*sign(d.y);
+}
+/* 리본 중심선: 왼쪽 아래에서 오른쪽 위로 흐르는 곡선 (층마다 조금씩 어긋남) */
+float rib(float x,float fi){return .28*x+.12*sin(x*1.4+uT*.11+fi*.9)+.05*sin(x*3.3-uT*.08+fi*2.1)-.12+.035*(fi-2.);}
+float ribD(float x,float fi){return .28+.168*cos(x*1.4+uT*.11+fi*.9)+.165*cos(x*3.3-uT*.08+fi*2.1);}
+
+/* 0 인트로 — Aero Shards: 리본을 따라 흐르는 유리 조각 5겹 + 측량 표식(+) */
+vec3 shards(vec2 p){
+  vec3 c=vec3(0.);
+  for(int i=0;i<5;i++){
+    float fi=4.-float(i);                       /* 4 먼 층 → 0 가까운 층 */
+    float sc=mix(4.2,22.,fi/4.);
+    float sp=uT*(.07-.011*fi);
+    vec2 w=p+uM*(.05-.011*fi);
+    vec2 q=(w+vec2(sp,0.))*sc;
+    vec2 id=floor(q),f=fract(q)-.5;
+    float h=h21(id+fi*11.3);
+    vec2 wc=(id+.5)/sc-vec2(sp,0.);
+    float wid=.16-.02*fi;
+    float dy=(wc.y-rib(wc.x,fi))/wid;
+    if(h>exp(-dy*dy)*(.5-fi*.05)*smoothstep(-.35,.25,wc.x))continue;
+    float h2=h21(id+3.7),h3=h21(id+9.1),h4=h21(id+5.3);
+    vec2 o=(vec2(h2,h3)-.5)*.16;
+    float tw=uT*(.35+h4*.9)+h*31.;             /* 긴 축 기준으로 비틀림 */
+    float sq=.22+.78*abs(cos(tw));
+    float ang=atan(ribD(wc.x,fi))+(h2-.5)*1.3+sin(uT*.4+h*9.)*.12;
+    vec2 s=rot(-ang)*(f-o);s.y/=sq;
+    float sz=.24+.16*h3*h3;
+    float k=floor(h4*3.);
+    vec2 A=vec2(sz,0.),B=vec2(-sz*.6,sz*(.22+.18*h2)),C=vec2(-sz*.45,-sz*(.26+.12*h3));
+    if(k>.5){A=vec2(sz,.03*sz);B=vec2(-sz*.2,sz*.42);C=vec2(-sz*.75,-sz*.12);}
+    if(k>1.5){A=vec2(sz*.9,-sz*.1);B=vec2(-sz*.15,sz*.3);C=vec2(-sz*.55,-sz*.38);}
+    float d=sdTri(s,A,B,C)*mix(1.,sq,.75);
+    float px=sc/uRes.y;
+    float bl=px*1.2+(fi<.5?.045:(fi<1.5?.012:(fi>3.5?.01:0.)));   /* 피사계 심도: 가까운 층은 흐리게 */
+    float inside=smoothstep(bl,-bl,d);
+    float rim=exp(-abs(d)/(px*1.3+bl*.8));
+    float fres=inside*exp(d/(.07*sz/.3));
+    float gl=pow(abs(cos(tw)),22.)*smoothstep(-sz,sz,s.x+s.y*.6);
+    float ht=clamp(.5+wc.y*1.1,0.,1.);
+    vec3 body=mix(PRI,mix(PRH,RING,.5),clamp(.5+s.x/sz*.5,0.,1.)*.6+ht*.4);
+    float dep=mix(1.,.32,fi/4.);
+    vec3 col=(body*inside*.5+RING*fres*.5+mix(RING,CREAM,.4)*rim*(.25+.4*sq)+ICE*gl*inside*.8)*.75;
+    float al=clamp(inside*.6+rim*.5,0.,1.);
+    c=c*(1.-al*.55)+col*dep;
+  }
+  /* 측량 표식 */
+  vec2 q=p*8.+vec2(uT*.06*8.,0.);
+  vec2 id=floor(q),f=fract(q)-.5;
+  float h=h21(id+.7);
+  vec2 wc=(id+.5)/8.-vec2(uT*.06,0.);
+  float dy=wc.y-rib(wc.x,2.);
+  if(h<(.04+.3*exp(-dy*dy*14.))*smoothstep(-.4,.2,wc.x)){
+    float th=8./uRes.y;
+    float pl=max(step(abs(f.x),.11)*smoothstep(th*1.6,th*.4,abs(f.y)),step(abs(f.y),.11)*smoothstep(th*1.6,th*.4,abs(f.x)));
+    c+=RING*pl*(.18+.32*step(.4,fract(uT*.3+h*7.)));
+  }
+  return c+PRI*.2*exp(-pow((p.y-rib(p.x,2.))/.3,2.))*smoothstep(-.5,.4,p.x);
+}
+
+/* 1 프로젝트 — Ghost Fibers: 비틀린 리본을 이루는 실 위의 보케 점 */
+vec3 fibers(vec2 p){
+  vec3 c=vec3(0.);
+  vec2 w=rot(.3)*(p-vec2(.25,0.)-uM*.03);
+  for(int j=0;j<18;j++){
+    float fj=float(j),hj=h21(vec2(fj,4.2));
+    float th=fj/18.*6.2832+w.x*1.6+uT*.16;
+    float z=sin(th);                               /* -1 뒤, 1 앞 */
+    float yc=.11*sin(w.x*1.2-uT*.1)+(.16+.03*sin(fj))*cos(th)+(hj-.5)*.05;
+    float den=24.+hj*10.;
+    float fx=w.x*den-uT*(.6+hj*.6)+hj*9.;
+    float cell=floor(fx);
+    float on=step(.3,h21(vec2(cell,fj)));
+    vec2 dd=vec2((fract(fx)-.5)/den,w.y-yc);
+    float r=.0035+.011*abs(z-.2)+2.5/uRes.y;       /* 초점에서 멀수록 큰 원 */
+    float dk=length(dd);
+    float disk=smoothstep(r,r*.6,dk)*(.6+.4*smoothstep(r*.5,r,dk));
+    float br=(.3+.7*(z*.5+.5))*min(1.4,.0055/r);
+    vec3 col=mix(PRH*1.2,mix(CH3,RING,.35),z*.5+.5);
+    if(h21(vec2(cell,fj+.5))>.92)col=CREAM;
+    float ex=smoothstep(-.95,-.3,w.x)*smoothstep(1.2,.5,w.x);
+    c+=col*disk*br*on*ex;
+    c+=CH3*.0012/(abs(w.y-yc)+.0025)*(z*.5+.5)*.05*ex;
+  }
+  return c;
+}
+
+/* 2 그 밖의 작업 — Topography: 기울어진 지형의 등고선 */
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+float hgt(vec2 p){
+  float per=1./(1.15-p.y*.95);
+  vec2 w=vec2(p.x*per*1.5,per*2.2+uT*.025);
+  vec2 g=vec2(fbm(w*.9+uT*.01),fbm(w*.9+3.1));
+  float lift=.18*exp(-dot(p-uM*vec2(1.6,1.),p-uM*vec2(1.6,1.))*6.);
+  return fbm(w*.85+g*.9)+lift;
+}
+vec3 topo(vec2 p){
+  float e=1./uRes.y;
+  float v=hgt(p)*22.,vx=hgt(p+vec2(e,0.))*22.,vy=hgt(p+vec2(0.,e))*22.;
+  float g=max(length(vec2(vx-v,vy-v)),1e-4);
+  float dl=abs(fract(v+.5)-.5)/g;
+  float line=smoothstep(1.4,.2,dl);
+  float idx=step(abs(mod(floor(v+.5),5.)),.5);
+  float fog=smoothstep(.62,-.2,p.y);
+  vec3 col=mix(CH4*.5,CREAM*.7,idx)*line*(.5+.5*idx);
+  return (col+PRI*.18*smoothstep(.35,.8,v/22.))*fog;
+}
+
+/* 3 소개 — Light Pillar: 기울어진 빛 기둥 */
+vec3 pillar(vec2 p){
+  vec3 c=vec3(0.);
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    vec2 cn=vec2(.42-fi*.32,0.)+uM*vec2(.05,.02)*(1.-fi*.4);
+    vec2 q=rot(.42-fi*.08)*(p-cn);
+    float wob=.018*sin(q.y*7.+uT*.7+fi*2.)+.01*sin(q.y*17.-uT*1.1+fi);
+    float dx=abs(q.x+wob);
+    float wd=(.006+.004*fi)*(1.+.35*sin(q.y*3.-uT*.4+fi));
+    float k=(fi<.5?1.:.28);
+    float lift=clamp(q.y*.9+.5,0.,1.);
+    vec3 col=mix(PRI*1.6,mix(CH5,CREAM,smoothstep(.55,1.,lift)),lift);
+    float vfade=smoothstep(.75,.1,abs(q.y));
+    c+=col*(wd/(dx+wd*.6)*.55+exp(-dx*dx*45.)*.35)*vfade*k;
+    /* 기둥을 타고 오르는 입자 */
+    vec2 pq=vec2(q.x*30.,q.y*9.-uT*(.35+fi*.1));
+    vec2 id=floor(pq),f=fract(pq)-.5;
+    float h=h21(id+fi*7.);
+    if(abs(id.x)<2.5&&h<.25){float d=length(f-(vec2(h21(id+1.3),h)-.5)*.6);c+=CREAM*exp(-d*d*80.)*.5*vfade*k*smoothstep(2.5,.5,abs(id.x));}
+  }
+  return c;
+}
+
+/* 4 연락 — Light Tunnel: 지구본 뒤로 빨려 들어가는 빛 케이블 */
+vec3 tunnel(vec2 p){
+  vec2 d=p-vec2(.38,0.)-uM*.06;
+  float r=length(d);
+  float depth=-log(max(r,1e-4));
+  float turn=atan(d.y,d.x)/6.2832+.5+depth*.035;
+  float N=56.;
+  float cid=floor(turn*N),cf=fract(turn*N)-.5;
+  float hc=h21(vec2(cid,3.3));
+  float pxa=N/(6.2832*max(r,1e-3)*uRes.y);
+  float cab=(smoothstep(pxa*1.4,pxa*.2,abs(cf))+.25*exp(-abs(cf)/(pxa*3.+.04)))*step(.4,hc);
+  float pos=fract(depth*.45+uT*(.18+hc*.22)+hc*9.);
+  float pulse=exp(-pow((pos-.5)*14.,2.));
+  float rf=fract(depth*1.1-uT*.22);
+  float ring=exp(-min(rf,1.-rf)*60.)*.18;
+  float fall=smoothstep(.02,.16,r)*exp(-r*1.5);
+  vec3 c=(PRI*1.3*cab*.45+mix(RING,CREAM,hc)*cab*pulse*1.1+PRH*ring)*fall;
+  return c+PRH*.28*exp(-r*r*9.)+CREAM*.04*exp(-r*r*60.);
+}
+
+vec3 scene(float id,vec2 p){
+  if(id<.5)return shards(p);
+  if(id<1.5)return fibers(p);
+  if(id<2.5)return topo(p);
+  if(id<3.5)return pillar(p);
+  return tunnel(p);
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes,p=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  p.x+=uS*.22;                                   /* 끄는 동안 배경이 조금 늦게 따라와 깊이가 생김 */
+  vec3 c=uMix<.999?mix(scene(uA,p),scene(uB,p),uMix):scene(uB,p);
+  float full=(uB>1.5&&uB<2.5)?1.:0.;
+  c*=mix(mix(.22,1.,smoothstep(.2,.7,uv.x)),.75,full);   /* 글자가 놓인 왼쪽은 어둡게 */
+  c*=smoothstep(1.35,.35,length((uv-.5)*vec2(1.,1.2)));
+  c=1.-exp(-c*1.35);
+  c=vec3(.031)+c*.969+(h21(gl_FragCoord.xy+fract(uT*.37)*91.)-.5)*.01;
+  gl_FragColor=vec4(c,1.);
+}`))
+      gl.linkProgram(pr); gl.useProgram(pr)
+    } catch (e) { console.warn(e); cv.remove(); return null }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+    const U = n => gl.getUniformLocation(pr, n), uRes = U('uRes'), uT = U('uT'), uA = U('uA'), uB = U('uB'), uMix = U('uMix'), uM = U('uM'), uS = U('uS')
+    let a = 0, b = 0, t0 = -1e9, mx = 0, my = 0, sx = 0, sy = 0
+    addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = .5 - e.clientY / innerHeight })
+    const size = () => { const d = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); gl.viewport(0, 0, cv.width, cv.height) }
+    size(); addEventListener('resize', () => { size(); if (reduce) draw(0) })
+    const draw = (t, s = 0) => {
+      const m = reduce ? 1 : Math.min(1, (t - t0) / 1100)
+      sx += (mx - sx) * .04; sy += (my - sy) * .04
+      gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uT, reduce ? 20 : t / 1000)
+      gl.uniform1f(uA, a); gl.uniform1f(uB, b); gl.uniform1f(uMix, m * m * (3 - 2 * m)); gl.uniform2f(uM, sx, sy); gl.uniform1f(uS, s)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    return { draw, to (i, now, instant) { if (i === b) return; a = instant ? i : b; b = i; t0 = instant ? -1e9 : now } }
+  })()
+
+
+  const frame = t => {
+    requestAnimationFrame(frame)
+    if (document.hidden) return
+    if (inDetail) { dk.step(t); return }
+    main.step(t)
+    if (bg) bg.draw(reduce ? 0 : t, (main.x - main.p * main.vw) / main.vw)
+    const vw = main.vw
+    viz.forEach((v, k) => { const i = [...track.children].indexOf(v.page); if (Math.abs(i * vw - main.x) < vw) v.draw(reduce ? 9000 : t) })
+  }
+
+  /* PDF: 표지 → 프로젝트 목록 → 각 프로젝트 상세 → 그 밖의 작업 → 소개 → 연락, A4 가로 한 장씩 */
+  window.__printAll = async () => {
+    if (document.fonts) await document.fonts.ready
+    const wasMobile = mobile; mobile = false; root.classList.remove('m')
+    const P = buildMain(), at = sec => P.filter(p => p.sec === sec).map(p => p.html)
+    const det = l => l.flatMap(c => buildCase(c, D.cases.indexOf(c)).map(p => p.h))
+    const coPages = co => P.filter(p => p.sec === 'work' && co.list.some(c => p.html.includes(`#/p/${c.id}"`))).map(p => p.html)
+    const all = [...at('intro'), ...COS.flatMap(co => [...coPages(co), ...det(co.list)]), ...at('side'), ...det(MINE), ...at('pubs'), ...at('contact')]
+    const pr = $('#print')
+    pr.innerHTML = all.map(h => `<div class="page">${h}</div>`).join('')
+    fillNums(pr)
+    mountViz(pr).forEach(v => v.draw(9000))
+    mobile = wasMobile; root.classList.toggle('m', mobile)
+  }
+
+  setMode(); layout()
+  lastW = innerWidth; lastH = innerHeight
+  renderMain()
+  route()
+  requestAnimationFrame(frame)
+  /* 글꼴을 불러온 뒤 실제 글자 크기로 다시 나눈다 */
+  if (document.fonts) document.fonts.ready.then(() => { renderMain(); if (inDetail) fill(sel, dk.p) })
+})()
+</script>
+
+</html>

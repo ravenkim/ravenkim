@@ -4,25 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a GitHub profile repository (`ravenkim/ravenkim`). The `README.md` at the root appears publicly on the GitHub profile page. The rest of the repository is a personal document archive organized in Korean-named folders.
+This is a GitHub profile repository (`ravenkim/ravenkim`). The `README.md` at the root appears publicly on the GitHub profile page.
+
+이 레포는 **취업용 외부 공개** 자료만 둔다. 전체 이력 아카이브(경력·프로젝트·기술·수상·논문 정리, 인적사항, 자기소개서, 제출용 이력서 원본)는 private 레포 `ravenkim/career`(`/home/ravenkim97/job/career`)에서 관리한다.
 
 ## Folder Structure
 
 | 폴더 | 용도 |
 |------|------|
-| `이력서/` | 이력서 파일 및 외부 Google Docs 링크 |
-| `경력/` | 회사별 경력 사항 |
-| `수상경력/` | 수상 내역 (연도순) |
-| `논문/` | 논문 및 연구 자료 (게재/학회/작성중) |
-| `프로젝트/` | 개인 및 팀 프로젝트 |
-| `기술스택/` | 보유 기술 분야별 정리 |
-| `자기소개서/` | 지원처별 자기소개서 |
-| `차별점/` | 수치로 정리한 강점 요약 |
-
-제출용 이력서·포트폴리오·전체 이력(인적사항·번호 포함)은 공개하지 않고 별도 private 레포(`/home/ravenkim97/job/career`)에서 관리한다. 이 레포에는 생년월일·전화번호·자격번호·시험번호·내부 IP를 넣지 않는다.
+| `포트폴리오/` | 웹 포트폴리오(`index.html` + `data.js`), 캡처, PDF. 수정 방법은 `포트폴리오/README.md` |
+| `이력서/` | 제출용 이력서 PDF. 원본은 career 레포 `이력서/제출용/resume.html`, `bash scripts/export-pdf.sh`(career)가 여기로 복사한다 |
 
 ## Conventions
 
 - All folder names are in Korean.
-- Each folder contains a `README.md` as its primary document.
 - The root `README.md` is the public GitHub profile page — edits there are immediately visible on the profile.
+- 생년월일·전화번호·자격번호·시험번호·내부 IP·계정·고객사 계약 금액·특허 출원 전 자료를 넣지 않는다.
